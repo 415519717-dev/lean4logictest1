@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lean 4 入门</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#25211d; --muted:#6b6259; --accent:#8a4b2a; --code:#f3efe7; --line:#e6dfd2; --nav:#f4f0e8; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.85 -apple-system,"PingFang SC","Hiragino Sans GB","Helvetica Neue",sans-serif; }
+.layout { display:flex; }
+nav.toc { position:sticky; top:0; align-self:flex-start; width:270px; max-height:100vh; overflow-y:auto;
+  background:var(--nav); border-right:1px solid var(--line); padding:28px 18px; flex-shrink:0; }
+nav.toc h2 { font-size:.95em; margin:0 0 12px; color:var(--muted); letter-spacing:.05em; }
+nav.toc ol { list-style:none; margin:0; padding:0; }
+nav.toc li { margin:.15em 0; }
+nav.toc a { color:var(--fg); text-decoration:none; font-size:.9em; display:block; padding:4px 8px; border-radius:6px; }
+nav.toc a:hover { background:#e9e2d3; color:var(--accent); }
+main { flex:1; max-width:860px; margin:0 auto; padding:56px 40px 120px; }
+h1 { font-size:2.05em; line-height:1.35; border-bottom:2px solid var(--accent); padding-bottom:.3em; margin-top:0; }
+h2 { font-size:1.5em; margin-top:2.4em; padding-top:.5em; border-top:1px solid var(--line); }
+h3 { font-size:1.15em; margin-top:1.9em; color:#3a332c; }
+p, li { text-align:justify; }
+code { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:.88em; background:var(--code); padding:.12em .38em; border-radius:4px; }
+.codeblock { margin:1.1em 0; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.codebar { display:flex; justify-content:space-between; align-items:center; background:#ece7db; padding:5px 12px; font-size:.78em; color:var(--muted); }
+.codebar .lang { text-transform:lowercase; letter-spacing:.05em; }
+.codebar .copy { font:inherit; cursor:pointer; border:1px solid #d8cfbd; background:#f7f3ea; color:var(--fg); border-radius:6px; padding:2px 10px; }
+.codebar .copy:hover { background:#fff; color:var(--accent); }
+pre { margin:0; background:var(--code); padding:15px 17px; overflow-x:auto; line-height:1.6; }
+pre code { background:none; padding:0; font-size:13.5px; }
+blockquote { margin:1.2em 0; padding:.6em 1.1em; border-left:4px solid var(--accent); background:#f5f1e9; color:#4a4239; }
+blockquote p { margin:.2em 0; }
+.tablewrap { overflow-x:auto; margin:1.2em 0; }
+table { border-collapse:collapse; width:100%; font-size:.93em; }
+th,td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+th { background:#f0ebe1; }
+a { color:var(--accent); }
+hr { border:0; border-top:1px solid var(--line); margin:2.4em 0; }
+@media (max-width:900px) { nav.toc { display:none; } main { padding:32px 18px 80px; } }
+@media print { nav.toc { display:none; } body { background:#fff; } .codebar .copy { display:none; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc"><h2>目录</h2><ol><li class="l2"><a href="#目录">目录</a></li><li class="l2"><a href="#1-lean-4-是什么">1. Lean 4 是什么</a></li><li class="l2"><a href="#2-环境安装macos">2. 环境安装（macOS）</a></li><li class="l2"><a href="#3-编辑器配置vs-code">3. 编辑器配置：VS Code</a></li><li class="l2"><a href="#4-第一个-lean-项目">4. 第一个 Lean 项目</a></li><li class="l2"><a href="#5-第-1-章基础--表达式求值与类型">5. 第 1 章：基础 — 表达式、求值与类型</a></li><li class="l2"><a href="#6-第-2-章命题与证明--策略入门">6. 第 2 章：命题与证明 — 策略入门</a></li><li class="l2"><a href="#7-第-3-章数据类型--inductive-与-structure">7. 第 3 章：数据类型 — inductive 与 structure</a></li><li class="l2"><a href="#8-第-4-章工程组织--模块导入与命名空间">8. 第 4 章：工程组织 — 模块、导入与命名空间</a></li><li class="l2"><a href="#9-第-5-章函数式编程--listoption类型类io">9. 第 5 章：函数式编程 — List、Option、类型类、IO</a></li><li class="l2"><a href="#10-常见问题排查">10. 常见问题排查</a></li><li class="l2"><a href="#11-进阶学习路线">11. 进阶学习路线</a></li><li class="l2"><a href="#12-附录示例文件清单">12. 附录：示例文件清单</a></li></ol></nav>
+<main>
+<h1>Lean 4 入门教程（macOS 本地版）</h1>
+<blockquote><p>面向 macOS 的 Lean 4 入门指南。本教程基于 <strong>Lean 4.36.0</strong>（elan 4.4.0，Lake 5.0）编写，<br/>文中所有可运行示例均已在本机实际编译验证通过。<br/><strong>推荐阅读方式</strong>：在 VS Code 中打开本文件，按 <code>Cmd + Shift + V</code> 预览 Markdown；<br/>代码块旁有复制按钮，可以直接粘贴到 <code>.lean</code> 文件中运行。</p></blockquote>
+<hr/>
+<h2 id="目录">目录</h2>
+<ol><li>Lean 4 是什么</li><li>环境安装（macOS）</li><li>编辑器配置：VS Code</li><li>第一个 Lean 项目</li><li>第 1 章：基础 — 表达式、求值与类型</li><li>第 2 章：命题与证明 — 策略入门</li><li>第 3 章：数据类型 — inductive 与 structure</li><li>第 4 章：工程组织 — 模块、导入与命名空间</li><li>第 5 章：函数式编程 — List、Option、类型类、IO</li><li>常见问题排查</li><li>进阶学习路线</li><li>附录：示例文件清单</li></ol>
+<hr/>
+<h2 id="1-lean-4-是什么">1. Lean 4 是什么</h2>
+<p>Lean 4 是一门<strong>函数式编程语言</strong>，同时也是<strong>交互式定理证明器</strong>：</p>
+<ul><li><strong>作为编程语言</strong>：纯函数式、基于依赖类型，内置 <code>do</code> 记法、可变变量、循环等语法糖，能可靠地编译成高效的原生代码；语言本身就是用 Lean 写的，支持宏与元编程。</li><li><strong>作为定理证明器</strong>：命题就是类型，证明就是该类型的项，代码在编译期即完成检验。广泛用于数学形式化（Mathlib，目前最大的数学形式化库）与软件/硬件验证。</li><li><strong>生态</strong>：包管理器 Lake、版本管理器 elan、VS Code 扩展（实时诊断、目标状态显示）、在线 Playground、LeanSearch 等工具。</li></ul>
+<p><strong>适合谁</strong>：想学函数式编程的程序员、对形式化数学感兴趣的人、做程序验证的工程师。</p>
+<hr/>
+<h2 id="2-环境安装macos">2. 环境安装（macOS）</h2>
+<h3 id="21-推荐方式vs-code-扩展引导安装">2.1 推荐方式：VS Code 扩展引导安装</h3>
+<p>官方推荐的安装方式是通过 VS Code 的 Lean 4 扩展完成，它会逐步引导你装好 elan 和工具链：</p>
+<ol><li>安装 <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a>（若已安装请跳过）。</li><li>安装官方扩展 <strong>Lean 4</strong>（扩展 ID：<code>leanprover.lean4</code>）。</li><li>打开任意 <code>.lean</code> 文件，按 <code>Cmd + Shift + P</code>，运行 <strong>Docs: Show Setup Guide</strong>，跟随引导完成安装。</li></ol>
+<h3 id="22-验证当前环境本机已安装好">2.2 验证当前环境（本机已安装好）</h3>
+<p>打开终端（Terminal.app）执行：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>lean --version
+elan toolchain list
+lake --version</code></pre></div>
+<p>本机当前输出示例：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">text</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>Lean (version 4.36.0, arm64-apple-darwin24.6.0, ...)
+leanprover/lean4:v4.36.0
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)</code></pre></div>
+<p>能看到 <code>v4.36.0</code> 说明 elan 已把 Lean 放在 <code>~/.elan/bin</code>，可直接使用 <code>lean</code>、<code>lake</code> 命令。</p>
+<h3 id="23-手动安装-elan如需在新机器上安装">2.3 手动安装 elan（如需在新机器上安装）</h3>
+<p>elan 是 Lean 的版本管理器（类似 rustup），安装脚本会自动挑选与 CPU 架构匹配的包：</p>
+<ul><li><strong>Apple Silicon（M 系列芯片）</strong>：自动下载 <code>darwin_aarch64</code> 版本。</li><li><strong>Intel Mac</strong>：自动下载 <code>darwin</code> 版本。</li></ul>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code># 安装 elan（会自动写入 ~/.zshrc 中的 PATH 配置）
+curl --proto &#x27;=https&#x27; --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
+
+# 让当前终端生效
+source &quot;$HOME/.elan/env&quot;
+
+# 安装 Lean 稳定版（会自动下载与 macOS 架构匹配的包）
+elan default stable
+
+# 验证
+lean --version
+lake --version</code></pre></div>
+<blockquote><p><strong>离线安装</strong>：若无法联网，可从 GitHub Releases 手动下载对应压缩包<br/><code>lean-4.36.0-darwin_aarch64.tar.zst</code>（Apple Silicon）或 <code>lean-4.36.0-darwin.tar.zst</code>（Intel），<br/>解压后将 <code>bin/</code> 加入 <code>PATH</code> 即可。<br/>下载地址：https://github.com/leanprover/lean4/releases</p></blockquote>
+<h3 id="24-切换-lean-版本">2.4 切换 Lean 版本</h3>
+<p>elan 支持多版本共存，每个项目通过 <code>lean-toolchain</code> 文件锁定版本：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>elan toolchain install leanprover/lean4:v4.36.0   # 安装指定版本
+elan default leanprover/lean4:v4.36.0              # 设为默认
+elan show                                          # 查看当前默认版本</code></pre></div>
+<p><strong>按项目锁定版本</strong>：<code>lake new</code> 生成的项目里有一个 <code>lean-toolchain</code> 文件（注意是小写、无扩展名），里面只有一行：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">text</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>leanprover/lean4:v4.36.0</code></pre></div>
+<p>进入该目录后，<code>lean</code> / <code>lake</code> 由 elan 自动读取这个文件，切换到对应版本。想换版本就是改这一行（或执行 <code>lake +v4.36.0 new</code> 直接创建对应版本的项目）。</p>
+<h3 id="25-升级-elan-本身">2.5 升级 elan 本身</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>elan self update</code></pre></div>
+<hr/>
+<h2 id="3-编辑器配置vs-code">3. 编辑器配置：VS Code</h2>
+<p>Lean 的日常开发几乎都依赖 VS Code 扩展提供的实时功能。</p>
+<h3 id="31-只装官方扩展">3.1 只装官方扩展</h3>
+<p>市面上有若干第三方 Lean 插件，彼此可能冲突（表现为语言服务器反复崩溃或无响应）。建议只启用官方 <strong>Lean 4</strong> 扩展（<code>leanprover.lean4</code>），禁用其他同类插件。</p>
+<h3 id="32-扩展提供的核心功能">3.2 扩展提供的核心功能</h3>
+<div class="tablewrap"><table><thead><tr><th>功能</th><th>操作</th><th>说明</th></tr></thead><tbody><tr><td>查看证明目标</td><td>把光标放在 <code>by</code> 或某一行策略上</td><td>侧边栏 <strong>Lean InfoView</strong> 显示当前目标状态</td></tr><tr><td>错误与警告</td><td>保存或编辑时自动</td><td>波浪线下划线；悬停看详情</td></tr><tr><td>悬停查看类型</td><td>鼠标悬停于标识符</td><td>显示定义与文档</td></tr><tr><td>跳转到定义</td><td><code>F12</code> 或 <code>Cmd + 单击</code></td><td>跳到声明处</td></tr><tr><td>查找引用</td><td>右键 → Find All References</td><td>找到使用处</td></tr><tr><td>代码补全</td><td><code>Ctrl + Space</code></td><td>列出候选定义</td></tr><tr><td>重命名符号</td><td><code>F2</code></td><td>全局重命名</td></tr><tr><td>自动 <code>import</code> 补全</td><td>输入 <code>import</code> 后</td><td>自动补全模块名</td></tr><tr><td>代码格式化</td><td><code>Cmd + Shift + I</code></td><td>基于 <code>Std</code> 的格式化</td></tr><tr><td>重启语言服务器</td><td><code>Cmd + Shift + P</code> → _Lean 4: Restart Server_</td><td>卡住时使用</td></tr></tbody></table></div>
+<h3 id="33-提示把代码块变成-lean-文件">3.3 提示：把代码块变成 <code>.lean</code> 文件</h3>
+<p>阅读本教程时，建议每章新建一个文件：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>mkdir -p ~/lean-learn &amp;&amp; cd ~/lean-learn
+touch 01_basics.lean</code></pre></div>
+<p>在 VS Code 中打开后，光标放到 <code>by</code> 上，就能看到实时目标状态——这是学习证明最有效的反馈方式。</p>
+<hr/>
+<h2 id="4-第一个-lean-项目">4. 第一个 Lean 项目</h2>
+<p><strong>最小运行</strong>：一个独立的 <code>.lean</code> 文件不需要任何项目配置，直接 <code>lean</code> 运行即可：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>echo &#x27;#eval 1 + 1&#x27; &gt; hello.lean
+lean hello.lean      # 输出：2</code></pre></div>
+<p><strong>完整项目</strong>：实际开发用 Lake（Lean 官方包管理器）管理。以下命令均在本机验证通过（Lean 4.36 / Lake 5.0）：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code># 创建项目（会初始化 git 仓库、生成示例代码）
+lake new DemoProj
+
+cd DemoProj
+
+# 编译整个项目
+lake build
+
+# 运行默认可执行文件（注意：exe 名是小写 demoproj）
+lake exe demoproj        # 输出：Hello, world!
+
+# 在当前项目环境中检查单个文件（能解析 import）
+lake env lean DemoProj/Basic.lean</code></pre></div>
+<p>生成的目录结构：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">text</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>DemoProj/
+├── .github/                # CI 工作流示例
+├── .gitignore
+├── DemoProj.lean           # 库根模块（import 其他模块）
+├── DemoProj/
+│   └── Basic.lean          # 库源码：def hello := &quot;world&quot;
+├── Main.lean               # 可执行文件入口（def main）
+├── lakefile.toml           # 项目配置
+├── lean-toolchain          # 锁定 Lean 版本：leanprover/lean4:v4.36.0
+└── README.md</code></pre></div>
+<p><code>lakefile.toml</code> 关键内容：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">toml</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>name = &quot;DemoProj&quot;
+version = &quot;0.1.0&quot;
+defaultTargets = [&quot;demoproj&quot;]
+
+[[lean_lib]]
+name = &quot;DemoProj&quot;
+
+[[lean_exe]]
+name = &quot;demoproj&quot;
+root = &quot;Main&quot;</code></pre></div>
+<blockquote><p><strong>常见疑问</strong>：<code>lake exe</code> 需要的是 <strong>exe 名</strong>（小写 <code>demoproj</code>），不是库名 <code>DemoProj</code>。<br/>项目名里的大写字母在 exe 名中会被转成小写。如果写错，会报 <code>error: unknown executable</code>。</p></blockquote>
+<p>常用 Lake 命令：</p>
+<div class="tablewrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>lake build</code></td><td>编译默认目标</td></tr><tr><td><code>lake build &lt;target&gt;</code></td><td>编译指定库或可执行文件</td></tr><tr><td><code>lake exe &lt;name&gt;</code></td><td>运行可执行文件</td></tr><tr><td><code>lake run &lt;script&gt;</code></td><td>运行 lakefile 中定义的脚本</td></tr><tr><td><code>lake clean</code></td><td>删除构建产物</td></tr><tr><td><code>lake update</code></td><td>更新依赖（如 Mathlib）</td></tr></tbody></table></div>
+<hr/>
+<h2 id="5-第-1-章基础--表达式求值与类型">5. 第 1 章：基础 — 表达式、求值与类型</h2>
+<p>Lean 是强类型、类型可推断的语言。<strong><code>#check</code> 查看类型，<code>#eval</code> 求值</strong>，这是两个最常用的探测命令。</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- #check 查看表达式的类型
+#check Nat.add_comm        -- Nat.add_comm (n m : Nat) : n + m = m + n
+#check (2 + 2 = 4)         -- 2 + 2 = 4 : Prop（= 号两边是命题类型）
+
+-- #eval 在编译期求值
+#eval 2 ^ 10               -- 1024
+#eval &quot;Lean &quot; ++ &quot;4&quot;       -- &quot;Lean 4&quot;</code></pre></div>
+<h3 id="51-定义与函数">5.1 定义与函数</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def double (n : Nat) : Nat := n * 2
+#eval double 21            -- 42
+
+-- 类型参数：α : Type 表示&quot;任意类型&quot;
+def myId (α : Type) (a : α) : α := a
+#check myId                -- myId (α : Type) (a : α) : α
+#check myId _ &quot;hi&quot;         -- String</code></pre></div>
+<h3 id="52-模式匹配与递归">5.2 模式匹配与递归</h3>
+<p>Lean 的模式匹配写在参数位置，用 <code>|</code> 分支：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def factorial : Nat → Nat
+  | 0 =&gt; 1
+  | n + 1 =&gt; (n + 1) * factorial n
+
+#eval factorial 5          -- 120</code></pre></div>
+<p>要点：</p>
+<ul><li><code>n + 1</code> 模式比 <code>Nat.succ n</code> 更可读，二者等价；Lean 能保证递归在结构较小的参数上调用（可终止性由内核检查）。</li><li>必须覆盖所有情况，否则编译报错。</li></ul>
+<h3 id="53-常用类型">5.3 常用类型</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>#check (true : Bool)                -- Bool
+#check (&quot;hi&quot; : String)              -- String
+#check (1.5 : Float)                -- Float
+#check ([1, 2, 3] : List Nat)       -- List Nat
+#check ((1, &quot;a&quot;) : Nat × String)    -- Nat × String（二元组）</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>Nat</code></td><td>任意精度自然数，用于编程与数学证明</td></tr><tr><td><code>Int</code> / <code>UInt64</code></td><td>整数 / 机器字长整数</td></tr><tr><td><code>Bool</code></td><td>布尔值，可计算</td></tr><tr><td><code>Prop</code></td><td>命题类型（如 <code>2 + 2 = 4</code>）</td></tr><tr><td><code>String</code></td><td>UTF-8 字符串，支持 <code>s!&quot;...&quot;</code> 插值</td></tr><tr><td><code>List α</code> / <code>Array α</code></td><td>链表 / 数组</td></tr><tr><td><code>Option α</code></td><td>可能失败的计算</td></tr><tr><td><code>α × β</code></td><td>二元组</td></tr><tr><td><code>IO α</code></td><td>执行副作用的计算</td></tr></tbody></table></div>
+<h3 id="54-s-字符串插值">5.4 <code>s!</code> 字符串插值</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def name := &quot;Ada&quot;
+#eval s!&quot;Hello, {name}!&quot;   -- &quot;Hello, Ada!&quot;</code></pre></div>
+<h3 id="55-定义的作用域where-与-let">5.5 定义的作用域：<code>where</code> 与 <code>let</code></h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- where：定义只在本声明内使用的辅助函数
+def half (n : Nat) : Nat := let w := n / 2; double w
+where
+  double (m : Nat) : Nat := m * 2
+
+#eval half 10               -- 10
+
+-- let 绑定局部变量
+#eval
+  let x := 10
+  let y := 20
+  x + y                     -- 30</code></pre></div>
+<p><code>where</code> 子句中的辅助函数可以引用外层函数的参数，适合把长证明/定义拆成小块。</p>
+<hr/>
+<h2 id="6-第-2-章命题与证明--策略入门">6. 第 2 章：命题与证明 — 策略入门</h2>
+<p>这是 Lean 最核心、也最需要练习的部分。</p>
+<h3 id="61-命题即类型证明即项">6.1 命题即类型，证明即项</h3>
+<p>在 Lean 中，<strong>一个命题是一个类型</strong>，<strong>它的证明是该类型的元素</strong>。例如 <code>1 + 1 = 2</code> 是一个类型，<code>rfl</code> 是它的元素（证明）。</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- 定义上相等：用 rfl 一锤定音（Lean 计算两边并确认相等）
+theorem one_add_one : 1 + 1 = 2 := rfl</code></pre></div>
+<p>对于可判定的命题，也可以直接计算验证：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>example : 2 + 2 = 4 := by decide</code></pre></div>
+<h3 id="62-by-块与策略tactic">6.2 <code>by</code> 块与策略（tactic）</h3>
+<p><code>by</code> 之后进入<strong>策略模式</strong>：每一步使用一个策略，逐步缩小/变换目标。光标放在策略行上时，VS Code 会显示当前目标。</p>
+<h3 id="63-最常用策略一览">6.3 最常用策略一览</h3>
+<div class="tablewrap"><table><thead><tr><th>策略</th><th>作用</th></tr></thead><tbody><tr><td><code>rfl</code></td><td>证明定义上相等的等式</td></tr><tr><td><code>simp</code></td><td>自动化简（自动应用重写/简化引理）</td></tr><tr><td><code>rw [h]</code></td><td>用假设或引理 <code>h</code> 重写目标，<code>← h</code> 表示反向重写</td></tr><tr><td><code>intro h</code></td><td>把蕴含/∀ 的前提引入为假设</td></tr><tr><td><code>exact e</code></td><td>用表达式 <code>e</code> 精确关闭目标</td></tr><tr><td><code>apply h</code></td><td>用结论与目标匹配的引理反向推理</td></tr><tr><td><code>obtain ⟨a, b⟩ := h</code></td><td>解构合取/存在等式假设</td></tr><tr><td><code>cases h</code></td><td>对假设或表达式分情况分析</td></tr><tr><td><code>induction n</code></td><td>归纳法</td></tr><tr><td><code>calc</code></td><td>链式推导，展示一步一步的等式变换</td></tr><tr><td><code>omega</code></td><td>线性算术（Nat/Int 的加减乘常数、不等式）自动化</td></tr><tr><td><code>decide</code></td><td>对可判定命题（Bool 计算）直接验证</td></tr><tr><td><code>simp_all</code></td><td>同时用所有假设做化简</td></tr><tr><td><code>norm_num</code></td><td>数值计算化简（Mathlib 或 Std 中可用）</td></tr><tr><td><code>refine</code> / <code>exact</code></td><td>用带 <code>?_</code> 洞的表达式推进，<code>?_</code> 生成子目标</td></tr><tr><td><code>assumption</code></td><td>从现有假设中找与目标完全相同的一个</td></tr></tbody></table></div>
+<h3 id="64-示例逻辑推理">6.4 示例：逻辑推理</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- 化简
+theorem add_zero (n : Nat) : n + 0 = n := by simp
+
+-- 蕴含：intro 引入前提
+example (p q : Prop) (hp : p) : q → p := by
+  intro _
+  exact hp
+
+-- 析取：cases 分情况
+example (p q : Prop) (h : p ∨ q) : q ∨ p := by
+  cases h with
+  | inl hp =&gt; exact Or.inr hp
+  | inr hq =&gt; exact Or.inl hq
+
+-- 合取：obtain 解构
+example (p q : Prop) (h : p ∧ q) : q ∧ p := by
+  obtain ⟨hp, hq⟩ := h
+  exact ⟨hq, hp⟩</code></pre></div>
+<h3 id="65-omega线性算术自动化">6.5 <code>omega</code>：线性算术自动化</h3>
+<p>对于自然数/整数上的线性不等式，<code>omega</code> 几乎总能一步解决：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>example (n : Nat) (h : n &gt; 5) : n &gt; 3 := by omega
+example (a b : Nat) (h : a + 1 ≤ b) : a &lt; b := by omega
+example (a b c : Nat) : a + b + c = a + (b + c) := by omega</code></pre></div>
+<h3 id="66-归纳法">6.6 归纳法</h3>
+<p>对数据做归纳，是证明关于列表、自然数等递归结构命题的标准方法：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- 自然数归纳
+theorem add_comm&#x27; (n m : Nat) : n + m = m + n := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+    calc n.succ + m = (n + m).succ := Nat.succ_add n m
+      _             = (m + n).succ := by rw [ih]
+      _             = m + n.succ   := (Nat.add_succ m n).symm
+
+-- 列表归纳
+theorem length_map (as : List α) (f : α → α) :
+    (as.map f).length = as.length := by
+  induction as with
+  | nil =&gt; rfl
+  | cons a t ih =&gt; simp [ih]</code></pre></div>
+<p><code>calc</code> 块中每行形如 <code>表达式 = 表达式 := 理由</code>（或 <code>≤</code>），可以清晰地展示推导链。</p>
+<h3 id="67-策略组合">6.7 策略组合</h3>
+<p>策略可以用 <code>;</code> 串联，也可以组合成新策略：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- refine：用 ?_ 留出子目标，逐步填充
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q ∧ p := by
+  refine ⟨hp, ?_, hp⟩
+  exact hq
+
+-- 一行写完：构造子套构造子
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q := ⟨hp, hq⟩</code></pre></div>
+<blockquote><p>提示：证明遇到困难时，尝试顺序：<code>rfl</code> → <code>simp</code> → <code>omega</code> → 手动 <code>rw</code>/<code>apply</code> → 归纳/分情况。<br/>不要让 <code>sorry</code> 留在最终代码中——<code>sorry</code> 只有编译警告，但它意味着证明尚未完成。</p></blockquote>
+<hr/>
+<h2 id="7-第-3-章数据类型--inductive-与-structure">7. 第 3 章：数据类型 — inductive 与 structure</h2>
+<p>Lean 的每个值都由<strong>归纳类型（inductive type）</strong>构成，结构体 <code>structure</code> 本质是带命名字段的单构造子归纳类型。</p>
+<h3 id="71-枚举类型">7.1 枚举类型</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>inductive Color where
+  | red | green | blue
+  deriving Repr, DecidableEq
+
+#eval [Color.red, Color.blue]     -- [Color.red, Color.blue]
+#eval decide (Color.red = Color.blue)   -- false</code></pre></div>
+<ul><li><code>deriving Repr</code>：自动生成 <code>toString</code>/打印实现，<code>#eval</code> 才能展示值。</li><li><code>deriving DecidableEq</code>：让 <code>decide</code>、<code>cases</code>（可分情况简化）等推理工具可用。</li><li>若还想用 <code>==</code>（<code>BEq</code>），再加 <code>deriving BEq</code>。两者可以一起写：<code>deriving Repr, DecidableEq, BEq</code>。</li></ul>
+<h3 id="72-递归数据类型">7.2 递归数据类型</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>inductive Tree (α : Type) where
+  | leaf : α → Tree α
+  | node : Tree α → Tree α → Tree α
+
+def Tree.size : Tree α → Nat
+  | .leaf _ =&gt; 1
+  | .node l r =&gt; l.size + r.size
+
+#eval Tree.size (.node (.leaf 1) (.node (.leaf 2) (.leaf 3)))   -- 3</code></pre></div>
+<h3 id="73-结构体">7.3 结构体</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>structure Point where
+  x : Nat
+  y : Nat
+  deriving Repr
+
+def origin : Point := { x := 0, y := 0 }
+#eval origin   -- { x := 0, y := 0 }</code></pre></div>
+<p>带默认值、命名字段：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>structure Person where
+  name : String
+  age  : Nat := 0
+
+#eval ({ name := &quot;Ada&quot; } : Person)   -- { name := &quot;Ada&quot;, age := 0 }</code></pre></div>
+<p>结构体支持<strong>字段更新</strong>写法：<code>{ p with x := 5 }</code>。</p>
+<h3 id="74-索引族类型级长度检查">7.4 索引族：类型级长度检查</h3>
+<p>给归纳类型的参数加上<strong>索引</strong>（冒号后、可随构造子变化），就能让类型系统表达&quot;长度正确&quot;这样的不变量：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>inductive Vec (α : Type) : Nat → Type where
+  | nil : Vec α 0
+  | cons {n : Nat} (a : α) (v : Vec α n) : Vec α (n + 1)
+
+def Vec.toList : Vec α n → List α
+  | .nil =&gt; []
+  | .cons a v =&gt; a :: v.toList
+
+#eval Vec.toList (.cons 1 (.cons 2 .nil))   -- [1, 2]</code></pre></div>
+<p>此时 <code>Vec α 3</code> 与 <code>Vec α 2</code> 是不同类型，长度在编译期就被追踪——这是 Lean 依赖类型的典型用途。</p>
+<h3 id="75-inductive-与-class">7.5 <code>inductive</code> 与 <code>class</code></h3>
+<p>同一种 <code>inductive</code> 机制还用来声明类型类（<code>class</code>）、命题等，后面章节会用到。</p>
+<hr/>
+<h2 id="8-第-4-章工程组织--模块导入与命名空间">8. 第 4 章：工程组织 — 模块、导入与命名空间</h2>
+<h3 id="81-模块module与文件">8.1 模块（module）与文件</h3>
+<p>在 Lean 4 中<strong>一个文件就是一个模块</strong>，模块名由文件路径决定。在 Lake 项目中，<code>DemoProj/Basic.lean</code> 自动对应模块 <code>DemoProj.Basic</code>：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- DemoProj/Basic.lean
+def hello := &quot;world&quot;</code></pre></div>
+<p>在别的文件中通过 <code>import</code> 引入：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>-- Main.lean
+import DemoProj        -- 引入 DemoProj.lean（库根模块）
+import DemoProj.Basic  -- 引入子模块
+
+def main : IO Unit :=
+  IO.println s!&quot;Hello, {hello}!&quot;</code></pre></div>
+<p>要点：</p>
+<ul><li>库根模块 <code>DemoProj.lean</code> 通常只写 <code>import DemoProj.Basic</code> 等汇总导入。</li><li><code>import</code> 必须出现在文件最顶部。</li><li>独立文件的 <code>lean file.lean</code> 编译无法解析 <code>import Mathlib</code>（不在项目环境内），请改用 <code>lake env lean file.lean</code>。</li></ul>
+<h3 id="82-命名空间">8.2 命名空间</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>namespace MyLib.Util
+
+def greet (name : String) : String := s!&quot;Hello, {name}!&quot;
+
+end MyLib.Util
+
+#eval MyLib.Util.greet &quot;Lean&quot;   -- &quot;Hello, Lean!&quot;</code></pre></div>
+<p>在 <code>namespace ... end</code> 内声明的名字自动加前缀，避免与标准库冲突。<code>import</code> 只导入公开名字，带 <code>private</code> 的声明不会跨文件可见。</p>
+<h3 id="83-编译与检查">8.3 编译与检查</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>lake build                      # 编译整个项目
+lake env lean path/to/File.lean # 用项目环境检查单个文件
+lake exe demoproj               # 运行可执行文件</code></pre></div>
+<hr/>
+<h2 id="9-第-5-章函数式编程--listoption类型类io">9. 第 5 章：函数式编程 — List、Option、类型类、IO</h2>
+<h3 id="91-list-高阶函数">9.1 List 高阶函数</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>#eval [1, 2, 3, 4].map (· * 2)          -- [2, 4, 6, 8]
+#eval [1, 2, 3, 4].filter (· % 2 = 0)  -- [2, 4]
+#eval [1, 2, 3].foldr (· + ·) 0         -- 6
+#eval (List.range 5).reverse            -- [4, 3, 2, 1, 0]</code></pre></div>
+<ul><li><code>(· * 2)</code> 是<strong>函数字面量</strong>简写，等价于 <code>fun x =&gt; x * 2</code>。</li><li><code>|&gt;</code> 管道：<code>x |&gt; f</code> 即 <code>f x</code>。</li></ul>
+<h3 id="92-option可失败计算">9.2 Option：可失败计算</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def div? (a b : Nat) : Option Nat := if b = 0 then none else some (a / b)
+
+#eval div? 10 2                  -- some 5
+#eval div? 10 0                  -- none
+#eval div? 10 2 |&gt;.map (· + 1)   -- some 6</code></pre></div>
+<p>用模式匹配或 <code>do</code> 块安全地取出值，用 <code>Option.getD</code> 提供默认值：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>#eval (div? 10 0).getD 0         -- 0
+#eval (div? 10 2).getD 0         -- 5</code></pre></div>
+<h3 id="93-类型类typeclass">9.3 类型类（Typeclass）</h3>
+<p>Lean 用它实现<strong>按类型分派</strong>的行为（类似 Haskell 的 type class、Go 的接口、Rust 的 trait）：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>class Describe (α : Type) where
+  describe : α → String
+
+instance : Describe Nat where
+  describe n := s!&quot;a Nat: {n}&quot;
+
+#eval Describe.describe (42 : Nat)   -- &quot;a Nat: 42&quot;</code></pre></div>
+<p>定义泛型函数时用方括号声明约束 <code>[Describe α]</code>，编译器会自动寻找实例：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def describeAll [Describe α] (xs : List α) : String :=
+  String.intercalate &quot; | &quot; (xs.map Describe.describe)
+
+#eval describeAll [1, 2, 3]   -- &quot;a Nat: 1 | a Nat: 2 | a Nat: 3&quot;</code></pre></div>
+<h3 id="94-io-与-do-记法">9.4 IO 与 <code>do</code> 记法</h3>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def sumTo (n : Nat) : IO Nat := do
+  let mut acc := 0
+  for i in [1:n+1] do
+    acc := acc + i
+  return acc
+
+#eval sumTo 10    -- 55</code></pre></div>
+<p><code>do</code> 块支持 <code>let</code>、<code>let mut</code>、<code>if / else</code>、<code>for</code>、<code>match</code>、<code>return</code> 等，构造 <code>IO</code> 值。可执行程序用：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>def main : IO Unit := do
+  let n ← sumTo 5          -- ← 是&quot;绑定结果&quot;
+  IO.println s!&quot;Sum = {n}&quot; -- 输出：Sum = 15</code></pre></div>
+<blockquote><p><code>#eval</code> 可以直接执行 <code>IO</code> 计算；<code>lake exe &lt;name&gt;</code> 则会编译并运行 <code>main</code>。</p></blockquote>
+<hr/>
+<h2 id="10-常见问题排查">10. 常见问题排查</h2>
+<div class="tablewrap"><table><thead><tr><th>现象</th><th>原因与解决</th></tr></thead><tbody><tr><td><code>lean</code> 命令不存在</td><td>elan 未加入 <code>PATH</code>：执行 <code>source ~/.elan/env</code>，或检查 <code>~/.zshrc</code> 中是否有 elan 配置后重开终端</td></tr><tr><td><code>lake exe DemoProj</code> 报 <code>unknown executable</code></td><td>exe 名是小写的 <code>demoproj</code>，见第 4 章</td></tr><tr><td><code>unknown identifier &#x27;xxx&#x27;</code></td><td>名字拼写错误、未 <code>import</code> 对应模块、或定义在使用位置之后（Lean 按文件顺序处理声明）</td></tr><tr><td><code>unknown module prefix &#x27;Mathlib&#x27;</code></td><td>没有在带 Mathlib 依赖的项目中运行；用 <code>lake env lean file.lean</code> 或先把 Mathlib 加为依赖</td></tr><tr><td>VS Code 中一直&quot;loading&quot;或没有反馈</td><td><code>Cmd + Shift + P</code> → _Lean 4: Restart Server_；确认右上角显示目标状态</td></tr><tr><td>项目首次构建很慢</td><td>Mathlib 依赖很大（首次拉取可能数 GB、构建可能数小时）：先 <code>lake update</code>，再 <code>lake exe cache get</code> 下载预编译缓存</td></tr><tr><td><code>sorry</code> 警告</td><td>表示证明中有未完成部分；仅在练习中接受，生产代码务必补全</td></tr><tr><td><code>rfl</code> 无法证明相等</td><td>两边不是&quot;定义上&quot;相等；改用 <code>simp</code>、<code>rw</code>、<code>omega</code> 等</td></tr><tr><td>证明卡住 / 剩余目标</td><td>暂停输入，查看 InfoView 中的目标，先 <code>simp</code> 试探，或 <code>obtain</code>/<code>cases</code> 拆解</td></tr></tbody></table></div>
+<p><strong>调试小技巧</strong></p>
+<div class="codeblock"><div class="codebar"><span class="lang">lean</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>#check Nat.add_comm      -- 查看某个名字的类型
+#print Nat.add_comm      -- 查看定义体（对函数/定义有效）
+#eval 2 ^ 10             -- 求值（把 #eval 后面的表达式换成你想看的）
+
+-- 显示完整的显式类型信息（对带隐式参数的定义很有用）
+set_option pp.all true in
+#check List.length_append</code></pre></div>
+<p><code>exact?</code>、<code>apply?</code> 可在 Mathlib 环境中搜索匹配的引理。</p>
+<hr/>
+<h2 id="11-进阶学习路线">11. 进阶学习路线</h2>
+<p>推荐顺序（从编程到数学形式化）：</p>
+<ol><li><strong><a href="https://lean-lang.org/functional_programming_in_lean/" target="_blank" rel="noopener">Functional Programming in Lean</a></strong> — 面向程序员，主学函数式编程与数据结构。<strong>强烈推荐作为主线教材。</strong></li><li><strong><a href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4</a></strong> — 依赖类型、命题逻辑、策略与证明自动化。</li><li><strong><a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4" target="_blank" rel="noopener">Natural Number Game</a></strong> — 游戏化入门命题证明，适合零基础第一天玩。</li><li><strong><a href="https://leanprover-community.github.io/mathematics_in_lean/" target="_blank" rel="noopener">Mathematics in Lean</a></strong> — 基于 Mathlib 的数学形式化，适合数学背景者。</li><li><strong><a href="https://lean-lang.org/doc/reference/latest/" target="_blank" rel="noopener">The Lean Language Reference</a></strong> — 精确的语言规范，查语法/特性时用。</li></ol>
+<p>实用工具：</p>
+<div class="tablewrap"><table><thead><tr><th>工具</th><th>用途</th></tr></thead><tbody><tr><td><a href="https://loogle.lean-lang.org/" target="_blank" rel="noopener">Loogle</a></td><td>按类型/名字搜索引理</td></tr><tr><td><a href="https://leansearch.net/" target="_blank" rel="noopener">LeanSearch</a></td><td>自然语言搜索数学结果</td></tr><tr><td><a href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean Playground</a></td><td>浏览器内运行 Lean，免安装</td></tr><tr><td><a href="https://leanprover-community.github.io/" target="_blank" rel="noopener">Mathlib 文档</a></td><td>Mathlib 的完整 API 与教程</td></tr><tr><td><a href="https://leanprover-community.github.io/mathlib4_docs/Std.html" target="_blank" rel="noopener">Std 文档</a></td><td>标准库 API 查阅</td></tr></tbody></table></div>
+<p><strong>Mathlib 项目起步</strong>：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>lake new MathProj math     # 使用带 Mathlib 依赖的模板
+cd MathProj
+lake update                # 拉取 Mathlib（首次较慢，见下方说明）
+lake exe cache get         # 下载预编译缓存，避免从头编译 Mathlib
+lake build</code></pre></div>
+<blockquote><p><code>lake exe cache get</code> 强烈建议执行：否则首次构建 Mathlib 可能耗时数小时。</p></blockquote>
+<hr/>
+<h2 id="12-附录示例文件清单">12. 附录：示例文件清单</h2>
+<p>本目录下的 <code>examples/</code> 已附带与各章对应的可直接运行文件（均已在本机 Lean 4.36.0 验证通过）：</p>
+<div class="tablewrap"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>examples/01_basics.lean</code></td><td>第 1 章：<code>#check</code>/<code>#eval</code>、定义、递归、结构体</td></tr><tr><td><code>examples/02_logic.lean</code></td><td>第 2 章：命题证明、各类策略、归纳法</td></tr><tr><td><code>examples/03_types.lean</code></td><td>第 3 章：枚举、递归树、结构体</td></tr><tr><td><code>examples/04_lake.lean</code></td><td>第 4 章：命名空间与调用</td></tr><tr><td><code>examples/05_fp.lean</code></td><td>第 5 章：高阶函数、类型类、<code>do</code> 记法</td></tr></tbody></table></div>
+<p>运行方式：</p>
+<div class="codeblock"><div class="codebar"><span class="lang">bash</span><button class="copy" onclick="copyCode(this)">复制</button></div><pre><code>cd examples
+lean 01_basics.lean
+lean 02_logic.lean
+lean 03_types.lean
+lean 04_lake.lean
+lean 05_fp.lean</code></pre></div>
+<p>或者放在 VS Code 中打开，边看 InfoView 边改。</p>
+<hr/>
+<h3 id="继续练习的建议">继续练习的建议</h3>
+<ul><li><strong>第 1 天</strong>：读完第 1、2 章，在 Natural Number Game 上玩几关。</li><li><strong>第 1 周</strong>：读完第 3、5 章，实现 <code>List</code> 的 <code>map</code>/<code>filter</code>/<code>reverse</code> 并从零证明它们的性质。</li><li><strong>第 2 周</strong>：读第 4 章，建立 Lake 项目；尝试用 <strong>Functional Programming in Lean</strong> 的练习题巩固。</li><li><strong>进阶</strong>：加入 Mathlib 项目，用 <code>lake exe cache get</code> 后跟着 <strong>Mathematics in Lean</strong> 学习。</li></ul>
+<p>祝学习顺利！</p>
+</main>
+</div>
+<script>
+function copyCode(btn) {
+  const code = btn.closest('.codeblock').querySelector('pre code').innerText;
+  const done = () => { btn.textContent = '已复制'; setTimeout(() => btn.textContent = '复制', 1200); };
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(code).then(done); }
+  else {
+    const ta = document.createElement('textarea'); ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = '复制失败'; }
+    document.body.removeChild(ta);
+  }
+}
+</script>
+</body>
+</html>
